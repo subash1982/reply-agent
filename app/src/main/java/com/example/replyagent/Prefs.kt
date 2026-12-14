@@ -1,0 +1,75 @@
+package com.example.replyagent
+
+import android.content.Context
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/** All settings, stored privately on the phone. */
+class Prefs(context: Context) {
+    private val sp = context.getSharedPreferences("agent", Context.MODE_PRIVATE)
+
+    var apiKey: String
+        get() = sp.getString("api_key", "") ?: ""
+        set(v) = sp.edit().putString("api_key", v.trim()).apply()
+
+    var enabled: Boolean
+        get() = sp.getBoolean("enabled", false)
+        set(v) = sp.edit().putBoolean("enabled", v).apply()
+
+    /** Your style and facts the agent may use, e.g. "Casual, short. I'm at work until 6pm." */
+    var instructions: String
+        get() = sp.getString("instructions", DEFAULT_INSTRUCTIONS) ?: ""
+        set(v) = sp.edit().putString("instructions", v).apply()
+
+    /** Contact or group names (one per line) that get automatic replies. */
+    var autoContacts: String
+        get() = sp.getString("auto_contacts", "") ?: ""
+        set(v) = sp.edit().putString("auto_contacts", v).apply()
+
+    /** Words (one per line) that trigger an automatic reply from anyone. */
+    var autoKeywords: String
+        get() = sp.getString("auto_keywords", "") ?: ""
+        set(v) = sp.edit().putString("auto_keywords", v).apply()
+
+    /** For everyone else: show a suggested reply you can send with one tap. */
+    var suggestOthers: Boolean
+        get() = sp.getBoolean("suggest_others", true)
+        set(v) = sp.edit().putBoolean("suggest_others", v).apply()
+
+    var includeGroups: Boolean
+        get() = sp.getBoolean("include_groups", false)
+        set(v) = sp.edit().putBoolean("include_groups", v).apply()
+
+    /** Minimum minutes between two automatic replies to the same chat. */
+    var cooldownMinutes: Int
+        get() = sp.getInt("cooldown_min", 2)
+        set(v) = sp.edit().putInt("cooldown_min", v.coerceAtLeast(0)).apply()
+
+    fun isAutoContact(name: String): Boolean =
+        lines(autoContacts).any { it.equals(name.trim(), ignoreCase = true) }
+
+    fun matchingKeyword(text: String): String? =
+        lines(autoKeywords).firstOrNull { text.contains(it, ignoreCase = true) }
+
+    // --- Activity log (last 40 entries) ---
+    val log: List<String>
+        get() = (sp.getString("log", "") ?: "").split("\n").filter { it.isNotBlank() }
+
+    @Synchronized
+    fun addLog(entry: String) {
+        val time = SimpleDateFormat("dd MMM HH:mm", Locale.getDefault()).format(Date())
+        val line = "$time  ${entry.replace("\n", " ")}"
+        val updated = (listOf(line) + log).take(40)
+        sp.edit().putString("log", updated.joinToString("\n")).apply()
+    }
+
+    fun clearLog() = sp.edit().remove("log").apply()
+
+    private fun lines(s: String) = s.split("\n", ",").map { it.trim() }.filter { it.isNotEmpty() }
+
+    companion object {
+        const val DEFAULT_INSTRUCTIONS =
+            "Keep replies short, friendly and casual, like a text message. Match the language the other person writes in."
+    }
+}

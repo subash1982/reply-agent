@@ -58,13 +58,13 @@
             android:inputType="textMultiLine"
             android:minLines="2" />
 
-        <TextView style="@style/Label" android:text="Forward messages (one per line: sender name -> number to forward to : words)&#10;Only messages containing one of the words are forwarded. Leave out the words to forward all their messages." />
+        <TextView style="@style/Label" android:text="Forward messages (one per line: sender name -> number to forward to : words)&#10;Only messages containing one of the words are forwarded. Leave out the words to forward all their messages. Use Anyone as the sender name to match every chat." />
         <EditText
             android:id="@+id/etForward"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="top"
-            android:hint="Mom -> +91 98765 43210 : urgent, hospital\nShop -> +91 91234 56789 : delivery"
+            android:hint="Anyone -> +91 98765 43210 : urgent\nShop -> +91 91234 56789 : delivery"
             android:inputType="textMultiLine"
             android:minLines="2" />
 

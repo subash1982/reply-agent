@@ -59,9 +59,10 @@ For example:
 ```
 Mom -> +91 98765 43210 : urgent, hospital
 Shop -> +91 91234 56789 : delivery
+Anyone -> +91 90000 00000 : emergency
 ```
 
-- **Sender name:** exactly as the chat is named in WhatsApp.
+- **Sender name:** exactly as the chat is named in WhatsApp, or `Anyone` (or `*`) to match messages from every chat, groups included.
 - **Number:** the person to forward to, with country code.
 - **Words** (optional): only messages that contain one of these words are forwarded (capital letters don't matter). Leave out `: words` to forward every message from that sender.
 - To send the same sender's messages to different people depending on the word, add one line for each.

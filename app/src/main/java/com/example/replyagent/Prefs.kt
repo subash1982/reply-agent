@@ -63,6 +63,7 @@ class Prefs(context: Context) {
     /**
      * Forwarding rules, one per line: "Chat name -> phone number : word1, word2".
      * The words part is optional; with it, only messages containing one of the words are forwarded.
+     * Use "*" or "Anyone" as the chat name to match messages from every chat.
      */
     var forwardRules: String
         get() = sp.getString("forward_rules", "") ?: ""
@@ -74,7 +75,8 @@ class Prefs(context: Context) {
             val parts = line.split("->", "=>", limit = 2)
             if (parts.size != 2) return@mapNotNull null
             val name = parts[0].trim()
-            if (!name.equals(chat.trim(), ignoreCase = true)) return@mapNotNull null
+            val anyone = name == "*" || name.equals("anyone", ignoreCase = true)
+            if (!anyone && !name.equals(chat.trim(), ignoreCase = true)) return@mapNotNull null
             val numberAndWords = parts[1].split(":", limit = 2)
             val digits = numberAndWords[0].filter { it.isDigit() }
             if (digits.length < 7) return@mapNotNull null

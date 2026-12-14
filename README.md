@@ -69,6 +69,14 @@ Anyone -> +91 90000 00000 : emergency
 
 When a matching message arrives, you get a **Forward** notification. Tap it and WhatsApp opens the other person's chat with the message already typed (`Fwd from Mom: ...`), and you press **Send**. WhatsApp doesn't let apps send to another chat without your tap. Forwarding works without an API key, but **Agent on** must be switched on.
 
+### Automatic forwarding (optional)
+Turn on **Forward automatically** to skip the tap. The app then opens WhatsApp, checks the message is typed in the right chat, presses **Send**, and returns to the home screen. It needs **Accessibility** access: Settings → Accessibility → Installed apps → **Reply Agent auto-forward** → On. (If it's greyed out: Settings → Apps → Reply Agent → ⋮ → **Allow restricted settings**.)
+
+- It only works while the phone is **unlocked**. When locked, you get the normal Forward notification instead.
+- WhatsApp appears on screen for a second or two each time.
+- If anything goes wrong (e.g. WhatsApp changed its screens), it falls back to the Forward notification.
+- **Risk:** automating WhatsApp goes against WhatsApp's rules, and your account could be restricted. Use it for occasional messages, not bulk.
+
 ## Limits
 - It only sees what's in the notification: usually the last few messages, not the whole chat history.
 - It only works while WhatsApp notifications are on and not muted for that chat. It can't reply if you've already opened the chat (the notification disappears).

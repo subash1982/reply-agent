@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Reply Agent</string>
+    <string name="auto_send_description">Lets Reply Agent press Send in WhatsApp to forward messages that match your forwarding rules. It only acts in WhatsApp, and only on messages it opened itself.</string>
 </resources>

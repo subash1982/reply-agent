@@ -45,8 +45,14 @@ class ReplyListenerService : NotificationListenerService() {
         prefs.forwardTargets(chat, latest.text).forEach { target ->
             val text = if (isGroup) "Fwd from $chat (${latest.sender}): ${latest.text}"
             else "Fwd from $chat: ${latest.text}"
-            Notifier.forwardPrompt(this, sbn.packageName, chat, target, text)
-            prefs.addLog("Forward ready: $chat → +$target")
+            val auto = prefs.autoForward &&
+                AutoSendService.enqueue(AutoSendService.Job(target, text, sbn.packageName, chat))
+            if (auto) {
+                prefs.addLog("Auto-forwarding $chat → +$target")
+            } else {
+                Notifier.forwardPrompt(this, sbn.packageName, chat, target, text)
+                prefs.addLog("Forward ready: $chat → +$target")
+            }
         }
 
         // AI replies

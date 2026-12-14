@@ -69,6 +69,13 @@
             android:minLines="2" />
 
         <Switch
+            android:id="@+id/swAutoForward"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Forward automatically (opens WhatsApp and presses Send; only while the phone is unlocked)" />
+
+        <Switch
             android:id="@+id/swSuggest"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

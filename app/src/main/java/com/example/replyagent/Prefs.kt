@@ -85,6 +85,11 @@ class Prefs(context: Context) {
             if (words.isEmpty() || words.any { text.contains(it, ignoreCase = true) }) digits else null
         }.distinct()
 
+    /** Forward matching messages automatically (needs the accessibility permission). */
+    var autoForward: Boolean
+        get() = sp.getBoolean("auto_forward", false)
+        set(v) = sp.edit().putBoolean("auto_forward", v).apply()
+
     fun isAutoContact(name: String): Boolean =
         lines(autoContacts).any { it.equals(name.trim(), ignoreCase = true) }
 

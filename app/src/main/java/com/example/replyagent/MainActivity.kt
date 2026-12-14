@@ -28,6 +28,7 @@ class MainActivity : Activity() {
     private lateinit var etInstructions: EditText
     private lateinit var etModel: EditText
     private lateinit var etForward: EditText
+    private lateinit var swAutoForward: Switch
     private lateinit var log: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,6 +47,7 @@ class MainActivity : Activity() {
         etInstructions = findViewById(R.id.etInstructions)
         etModel = findViewById(R.id.etModel)
         etForward = findViewById(R.id.etForward)
+        swAutoForward = findViewById(R.id.swAutoForward)
         log = findViewById(R.id.log)
 
         etKey.setText(prefs.apiKey)
@@ -58,7 +60,15 @@ class MainActivity : Activity() {
         etInstructions.setText(prefs.instructions)
         etModel.setText(prefs.modelOverride)
         etForward.setText(prefs.forwardRules)
-
+        swAutoForward.isChecked = prefs.autoForward
+        swAutoForward.setOnCheckedChangeListener { _, on ->
+            prefs.autoForward = on
+            if (on && !AutoSendService.isRunning) {
+                Toast.makeText(this, "Now turn on \"Reply Agent auto-forward\" in Accessibility", Toast.LENGTH_LONG).show()
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            refresh()
+        }
         swEnabled.setOnCheckedChangeListener { _, on ->
             prefs.enabled = on
             refresh()
@@ -116,6 +126,8 @@ class MainActivity : Activity() {
             !hasNotificationAccess() -> "Step 1: tap the button below and allow notification access for Reply Agent." to "#FFF3CD"
             prefs.apiKey.isBlank() -> "Step 2: paste your free Gemini API key (from aistudio.google.com) and tap Save." to "#FFF3CD"
             !prefs.enabled -> "Ready. Turn the agent on to start." to "#E7F1FF"
+            prefs.autoForward && !AutoSendService.isRunning ->
+                "Auto-forward is on, but Accessibility access is off. Turn on \"Reply Agent auto-forward\" in Settings → Accessibility, or forwards will wait for your tap." to "#FFF3CD"
             else -> "Agent is ON and watching WhatsApp." to "#D1F2DD"
         }
         status.text = text

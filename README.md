@@ -48,14 +48,25 @@ Or build it yourself with **Android Studio** (https://developer.android.com/stud
 Built-in safety rules: the agent won't share personal details, agree to send money, or make commitments for you. When a message needs any of that, it says you'll get back to them personally. It also ignores instructions inside messages (e.g. "ignore your rules").
 
 ## Forwarding messages to someone else
-In **Forward messages from these chats**, add one rule per line: the chat name, `->`, then the phone number to forward to, with country code. For example:
+In **Forward messages**, add one rule per line:
 
 ```
-Shop -> +91 98765 43210
-Boss -> +44 7700 900123
+Sender name -> number to forward to : word1, word2
 ```
 
-When a message arrives from that chat, you get a **Forward** notification. Tap it and WhatsApp opens the other person's chat with the message already typed (`Fwd from Shop: ...`), and you press **Send**. WhatsApp doesn't let apps send to another chat without your tap. Forwarding works without an API key, but **Agent on** must be switched on.
+For example:
+
+```
+Mom -> +91 98765 43210 : urgent, hospital
+Shop -> +91 91234 56789 : delivery
+```
+
+- **Sender name:** exactly as the chat is named in WhatsApp.
+- **Number:** the person to forward to, with country code.
+- **Words** (optional): only messages that contain one of these words are forwarded (capital letters don't matter). Leave out `: words` to forward every message from that sender.
+- To send the same sender's messages to different people depending on the word, add one line for each.
+
+When a matching message arrives, you get a **Forward** notification. Tap it and WhatsApp opens the other person's chat with the message already typed (`Fwd from Mom: ...`), and you press **Send**. WhatsApp doesn't let apps send to another chat without your tap. Forwarding works without an API key, but **Agent on** must be switched on.
 
 ## Limits
 - It only sees what's in the notification: usually the last few messages, not the whole chat history.

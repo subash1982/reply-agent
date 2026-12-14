@@ -42,7 +42,7 @@ class ReplyListenerService : NotificationListenerService() {
         if (lastHandled.put(chat, fingerprint) == fingerprint) return
 
         // Forwarding: no AI needed, works even without an API key.
-        prefs.forwardTarget(chat)?.let { target ->
+        prefs.forwardTargets(chat, latest.text).forEach { target ->
             val text = if (isGroup) "Fwd from $chat (${latest.sender}): ${latest.text}"
             else "Fwd from $chat: ${latest.text}"
             Notifier.forwardPrompt(this, sbn.packageName, chat, target, text)

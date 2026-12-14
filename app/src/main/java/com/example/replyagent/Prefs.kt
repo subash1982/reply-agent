@@ -60,20 +60,28 @@ class Prefs(context: Context) {
         get() = sp.getInt("cooldown_min", 2)
         set(v) = sp.edit().putInt("cooldown_min", v.coerceAtLeast(0)).apply()
 
-    /** Forwarding rules, one per line: "Chat name -> phone number with country code". */
+    /**
+     * Forwarding rules, one per line: "Chat name -> phone number : word1, word2".
+     * The words part is optional; with it, only messages containing one of the words are forwarded.
+     */
     var forwardRules: String
         get() = sp.getString("forward_rules", "") ?: ""
         set(v) = sp.edit().putString("forward_rules", v).apply()
 
-    /** Phone number (digits only, with country code) to forward this chat's messages to, or null. */
-    fun forwardTarget(chat: String): String? =
-        forwardRules.split("\n").firstNotNullOfOrNull { line ->
-            val parts = line.split("->", "=>", "=", limit = 2)
-            if (parts.size != 2) return@firstNotNullOfOrNull null
+    /** Phone numbers (digits only, with country code) this message from [chat] should be forwarded to. */
+    fun forwardTargets(chat: String, text: String): List<String> =
+        forwardRules.split("\n").mapNotNull { line ->
+            val parts = line.split("->", "=>", limit = 2)
+            if (parts.size != 2) return@mapNotNull null
             val name = parts[0].trim()
-            val digits = parts[1].filter { it.isDigit() }
-            if (name.equals(chat.trim(), ignoreCase = true) && digits.length >= 7) digits else null
-        }
+            if (!name.equals(chat.trim(), ignoreCase = true)) return@mapNotNull null
+            val numberAndWords = parts[1].split(":", limit = 2)
+            val digits = numberAndWords[0].filter { it.isDigit() }
+            if (digits.length < 7) return@mapNotNull null
+            val words = numberAndWords.getOrNull(1).orEmpty()
+                .split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            if (words.isEmpty() || words.any { text.contains(it, ignoreCase = true) }) digits else null
+        }.distinct()
 
     fun isAutoContact(name: String): Boolean =
         lines(autoContacts).any { it.equals(name.trim(), ignoreCase = true) }

@@ -1,6 +1,6 @@
 # Reply Agent: AI replies for WhatsApp (Android)
 
-An Android app that watches your WhatsApp notifications and replies for you using Claude.
+An Android app that watches your WhatsApp notifications and replies for you using Google Gemini's free tier.
 
 - **Chats you pick** (or messages containing your keywords) get an **automatic reply**.
 - **Everyone else** gets a **suggested reply** in a notification. Tap **Send**, **Edit & send**, or **Dismiss**.
@@ -10,10 +10,14 @@ It replies through the **Reply** button that appears in WhatsApp notifications (
 
 ## What you need
 - An Android phone (Android 8 or newer) with WhatsApp or WhatsApp Business.
-- A computer with **Android Studio** (free): https://developer.android.com/studio
-- A **Claude API key** from https://console.anthropic.com (Settings → API Keys). API use is billed to that account. Each reply costs a fraction of a cent.
+- A free **Gemini API key** from https://aistudio.google.com (sign in with a Google account → **Get API key** → **Create API key**). No card needed.
 
-## Build and install
+**Privacy:** on Gemini's free tier, Google may use what you send (the recent messages in a chat) to improve its products, and people at Google may review it. Don't use it for chats you want kept private.
+
+## Install
+Easiest: on your phone, open this repository's **Releases** page and tap the newest `ReplyAgent.apk`. GitHub builds it automatically each time the code changes.
+
+Or build it yourself with **Android Studio** (https://developer.android.com/studio):
 1. Open Android Studio → **Open** → choose this `WhatsAppReplyAgent` folder. Wait for Gradle to sync.
 2. On your phone, turn on **Developer options** (Settings → About phone → tap *Build number* 7 times), then **USB debugging**.
 3. Plug the phone in, choose it at the top of Android Studio, and press **Run ▶**.
@@ -23,7 +27,7 @@ It replies through the **Reply** button that appears in WhatsApp notifications (
 1. Open **Reply Agent** and allow notifications.
 2. Tap **Allow notification access** and switch on *Reply Agent*.
    - On Android 13 or newer, if the switch is greyed out: go to Settings → Apps → Reply Agent → ⋮ (top right) → **Allow restricted settings**, then try again.
-3. Paste your Claude API key and tap **Save**. Tap **Test** to check it works.
+3. Paste your Gemini API key and tap **Save**. Tap **Test** to check it works.
 4. Under **Auto-reply to these chats**, add names exactly as they show in WhatsApp (e.g. `Mom`), one per line.
 5. Optionally add keywords, and describe your style under **How should it reply?**
    For example: *"Casual, short, use emojis sometimes. I'm at work 9–6 on weekdays; say I'll call back after 6."*
@@ -34,8 +38,8 @@ It replies through the **Reply** button that appears in WhatsApp notifications (
 ## How it decides
 | Incoming message | What happens |
 |---|---|
-| From a chat on your auto list, or contains a keyword | Claude writes a reply and **sends it automatically** (at most once every *N* minutes per chat) |
-| Anyone else (if "suggest" is on) | Claude writes a reply; **you** tap Send / Edit & send / Dismiss |
+| From a chat on your auto list, or contains a keyword | Gemini writes a reply and **sends it automatically** (at most once every *N* minutes per chat) |
+| Anyone else (if "suggest" is on) | Gemini writes a reply; **you** tap Send / Edit & send / Dismiss |
 | Group chats | Ignored unless you switch on "Include group chats" |
 | Nothing needs a reply ("ok", 👍) | Skipped |
 
@@ -46,11 +50,12 @@ Built-in safety rules: the agent won't share personal details, agree to send mon
 - It only works while WhatsApp notifications are on and not muted for that chat. It can't reply if you've already opened the chat (the notification disappears).
 - Suggestions expire if Android closes the app before you tap them.
 - Your API key is stored in the app's private storage on the phone.
-- Model: `claude-opus-5-5` at low effort, which works well for short chat replies. You can change it in `ClaudeReplier.kt`.
+- The free tier has daily and per-minute limits. If you hit them, replies fail until the limit resets (the Activity log says so).
+- Model: picked automatically. The app asks Google which Gemini Flash models your key can use and moves to the next one if a model isn't free on your key. It remembers the one that works. To force a model, type its name (e.g. `gemini-3.8-flash`) in the **Gemini model** box.
 
 ## Code map
 - `ReplyListenerService.kt`: reads WhatsApp notifications and decides whether to auto-reply or suggest
-- `ClaudeReplier.kt`: the Claude API call and the agent's rules
+- `GeminiReplier.kt`: the Gemini API call, model selection and the agent's rules
 - `WhatsAppReply.kt`: reads the conversation and sends through WhatsApp's Reply action
 - `Notifier.kt` / `SuggestionReceiver.kt`: suggested-reply notifications and their buttons
 - `MainActivity.kt` / `Prefs.kt`: settings screen and storage

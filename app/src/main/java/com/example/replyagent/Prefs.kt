@@ -13,6 +13,20 @@ class Prefs(context: Context) {
         get() = sp.getString("api_key", "") ?: ""
         set(v) = sp.edit().putString("api_key", v.trim()).apply()
 
+    /** Optional Gemini model name. Blank = pick automatically. */
+    var modelOverride: String
+        get() = sp.getString("model_override", "") ?: ""
+        set(v) = sp.edit().putString("model_override", v.trim()).apply()
+
+    /** Last model that worked, tried first next time. */
+    var lastModel: String
+        get() = sp.getString("last_model", "") ?: ""
+        set(v) = sp.edit().putString("last_model", v).apply()
+
+    /** The model to try first. */
+    val preferredModel: String?
+        get() = modelOverride.ifBlank { lastModel }.ifBlank { null }
+
     var enabled: Boolean
         get() = sp.getBoolean("enabled", false)
         set(v) = sp.edit().putBoolean("enabled", v).apply()

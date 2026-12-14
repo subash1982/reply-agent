@@ -43,6 +43,3 @@ android {
     }
 }
 
-dependencies {
-    implementation("com.anthropic:anthropic-java:3.21.0")
-}

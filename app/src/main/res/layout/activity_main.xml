@@ -30,12 +30,12 @@
             android:text="Agent on"
             android:textSize="18sp" />
 
-        <TextView style="@style/Label" android:text="Claude API key" />
+        <TextView style="@style/Label" android:text="Gemini API key (free from aistudio.google.com)" />
         <EditText
             android:id="@+id/etKey"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="sk-ant-..."
+            android:hint="AIza..."
             android:inputType="textPassword" />
 
         <TextView style="@style/Label" android:text="Auto-reply to these chats (one name per line, exactly as in WhatsApp)" />
@@ -87,6 +87,14 @@
             android:gravity="top"
             android:inputType="textMultiLine|textCapSentences"
             android:minLines="4" />
+
+        <TextView style="@style/Label" android:text="Gemini model (optional; leave blank to pick automatically)" />
+        <EditText
+            android:id="@+id/etModel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="automatic"
+            android:inputType="text" />
 
         <Button
             android:id="@+id/btnSave"

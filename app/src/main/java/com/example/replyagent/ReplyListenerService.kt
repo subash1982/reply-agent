@@ -53,8 +53,15 @@ class ReplyListenerService : NotificationListenerService() {
 
         val apiKey = prefs.apiKey
         val instructions = prefs.instructions
+        val preferredModel = prefs.preferredModel
         worker.execute {
-            when (val result = ClaudeReplier(apiKey).draft(instructions, chat, isGroup, conversation)) {
+            val result = GeminiReplier(apiKey, preferredModel).draft(instructions, chat, isGroup, conversation)
+            when (result) {
+                is DraftResult.Reply -> prefs.lastModel = result.model
+                is DraftResult.NoReplyNeeded -> prefs.lastModel = result.model
+                is DraftResult.Failed -> {}
+            }
+            when (result) {
                 is DraftResult.Reply -> {
                     if (autoSend) {
                         if (WhatsAppReply.send(this, action, result.text)) {
@@ -69,7 +76,7 @@ class ReplyListenerService : NotificationListenerService() {
                         prefs.addLog("Suggested for $chat: ${result.text}")
                     }
                 }
-                DraftResult.NoReplyNeeded -> prefs.addLog("No reply needed: $chat")
+                is DraftResult.NoReplyNeeded -> prefs.addLog("No reply needed: $chat")
                 is DraftResult.Failed -> prefs.addLog("Error for $chat: ${result.reason}")
             }
         }

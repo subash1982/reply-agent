@@ -26,6 +26,7 @@ class MainActivity : Activity() {
     private lateinit var swGroups: Switch
     private lateinit var etCooldown: EditText
     private lateinit var etInstructions: EditText
+    private lateinit var etModel: EditText
     private lateinit var log: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,6 +43,7 @@ class MainActivity : Activity() {
         swGroups = findViewById(R.id.swGroups)
         etCooldown = findViewById(R.id.etCooldown)
         etInstructions = findViewById(R.id.etInstructions)
+        etModel = findViewById(R.id.etModel)
         log = findViewById(R.id.log)
 
         etKey.setText(prefs.apiKey)
@@ -52,6 +54,7 @@ class MainActivity : Activity() {
         swGroups.isChecked = prefs.includeGroups
         etCooldown.setText(prefs.cooldownMinutes.toString())
         etInstructions.setText(prefs.instructions)
+        etModel.setText(prefs.modelOverride)
 
         swEnabled.setOnCheckedChangeListener { _, on ->
             prefs.enabled = on
@@ -95,6 +98,7 @@ class MainActivity : Activity() {
         prefs.includeGroups = swGroups.isChecked
         prefs.cooldownMinutes = etCooldown.text.toString().toIntOrNull() ?: 2
         prefs.instructions = etInstructions.text.toString()
+        prefs.modelOverride = etModel.text.toString()
         refresh()
     }
 
@@ -106,7 +110,7 @@ class MainActivity : Activity() {
     private fun refresh() {
         val (text, color) = when {
             !hasNotificationAccess() -> "Step 1: tap the button below and allow notification access for Reply Agent." to "#FFF3CD"
-            prefs.apiKey.isBlank() -> "Step 2: paste your Claude API key and tap Save." to "#FFF3CD"
+            prefs.apiKey.isBlank() -> "Step 2: paste your free Gemini API key (from aistudio.google.com) and tap Save." to "#FFF3CD"
             !prefs.enabled -> "Ready. Turn the agent on to start." to "#E7F1FF"
             else -> "Agent is ON and watching WhatsApp." to "#D1F2DD"
         }
@@ -121,19 +125,25 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Add your API key first", Toast.LENGTH_SHORT).show()
             return
         }
-        Toast.makeText(this, "Asking Claude…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Asking Gemini…", Toast.LENGTH_SHORT).show()
         val key = prefs.apiKey
         val instructions = prefs.instructions
+        val preferredModel = prefs.preferredModel
         Thread {
             val sample = listOf(
                 ChatLine("Alex", "Hey! Are you coming to dinner on Friday?"),
                 ChatLine("Alex", "We're thinking 7:30 at the usual place"),
             )
-            val result = ClaudeReplier(key).draft(instructions, "Alex", false, sample)
+            val result = GeminiReplier(key, preferredModel).draft(instructions, "Alex", false, sample)
             val msg = when (result) {
-                is DraftResult.Reply -> "Sample reply to Alex:\n${result.text}"
-                DraftResult.NoReplyNeeded -> "Claude decided no reply was needed."
+                is DraftResult.Reply -> "Sample reply to Alex (${result.model}):\n${result.text}"
+                is DraftResult.NoReplyNeeded -> "Gemini decided no reply was needed."
                 is DraftResult.Failed -> "Test failed: ${result.reason}"
+            }
+            when (result) {
+                is DraftResult.Reply -> prefs.lastModel = result.model
+                is DraftResult.NoReplyNeeded -> prefs.lastModel = result.model
+                is DraftResult.Failed -> {}
             }
             runOnUiThread {
                 prefs.addLog("TEST: $msg")

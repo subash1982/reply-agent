@@ -77,11 +77,16 @@ class Prefs(context: Context) {
             val name = parts[0].trim()
             val anyone = name == "*" || name.equals("anyone", ignoreCase = true)
             if (!anyone && !name.equals(chat.trim(), ignoreCase = true)) return@mapNotNull null
-            val numberAndWords = parts[1].split(":", limit = 2)
-            val digits = numberAndWords[0].filter { it.isDigit() }
+            // Number first, then the words (with or without a ":" between them).
+            val right = parts[1].trim()
+            val numberEnd = right.indexOfFirst { !(it.isDigit() || it == '+' || it == ' ' || it == '-') }
+                .let { if (it < 0) right.length else it }
+            val digits = right.substring(0, numberEnd).filter { it.isDigit() }
             if (digits.length < 7) return@mapNotNull null
-            val words = numberAndWords.getOrNull(1).orEmpty()
+            val words = right.substring(numberEnd).trimStart(':', ' ')
                 .split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            // "Anyone" with no words would forward every message: never do that.
+            if (words.isEmpty() && anyone) return@mapNotNull null
             if (words.isEmpty() || words.any { WordMatch.contains(text, it) }) digits else null
         }.let { fromRules ->
             val simple = forwardNumber.filter { it.isDigit() }

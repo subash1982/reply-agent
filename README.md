@@ -2,7 +2,8 @@
 
 An Android app that watches your WhatsApp notifications and replies for you using Google Gemini's free tier.
 
-- **Chats you pick** (or messages containing your keywords) get an **automatic reply**.
+- **Forward** messages that contain a word you choose to another number (one tap, or automatically).
+- **Optional AI replies** (off by default): **chats you pick** (or messages containing your keywords) get an **automatic reply**.
 - **Everyone else** gets a **suggested reply** in a notification. Tap **Send**, **Edit & send**, or **Dismiss**.
 - You'll get a quiet notification whenever it auto-replies, and the app keeps a log of what it did.
 
@@ -48,6 +49,9 @@ Or build it yourself with **Android Studio** (https://developer.android.com/stud
 Built-in safety rules: the agent won't share personal details, agree to send money, or make commitments for you. When a message needs any of that, it says you'll get back to them personally. It also ignores instructions inside messages (e.g. "ignore your rules").
 
 ## Forwarding messages to someone else
+**Simple way:** type the word in **Forward any message that contains this word** and the number in **Forward to this number**, then tap **Save**. Any message from anyone (groups included) containing that word is forwarded. Spaces, capitals and small spelling differences don't matter: "Kadu Hitlu", "KADUHITHALU" and "kaduhittalu" all match.
+
+**More rules** (optional) let you limit by sender or send different words to different people:
 In **Forward messages**, add one rule per line:
 
 ```
@@ -64,7 +68,7 @@ Anyone -> +91 90000 00000 : emergency
 
 - **Sender name:** exactly as the chat is named in WhatsApp, or `Anyone` (or `*`) to match messages from every chat, groups included.
 - **Number:** the person to forward to, with country code.
-- **Words** (optional): only messages that contain one of these words are forwarded (capital letters don't matter). Leave out `: words` to forward every message from that sender.
+- **Words** (optional): only messages that contain one of these words are forwarded (capitals, spaces and small typos don't matter). Leave out `: words` to forward every message from that sender.
 - To send the same sender's messages to different people depending on the word, add one line for each.
 
 When a matching message arrives, you get a **Forward** notification. Tap it and WhatsApp opens the other person's chat with the message already typed (`Fwd from Mom: ...`), and you press **Send**. WhatsApp doesn't let apps send to another chat without your tap. Forwarding works without an API key, but **Agent on** must be switched on.

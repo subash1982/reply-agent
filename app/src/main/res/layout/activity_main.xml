@@ -20,7 +20,7 @@
             android:id="@+id/btnAccess"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="1. Allow notification access" />
+            android:text="Allow notification access" />
 
         <Switch
             android:id="@+id/swEnabled"
@@ -30,103 +30,140 @@
             android:text="Agent on"
             android:textSize="18sp" />
 
-        <TextView style="@style/Label" android:text="Gemini API key (free from aistudio.google.com)" />
-        <EditText
-            android:id="@+id/etKey"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="AIza..."
-            android:inputType="textPassword" />
+        <!-- ===== Forwarding ===== -->
+        <TextView style="@style/Section" android:text="Forward messages" />
 
-        <TextView style="@style/Label" android:text="Auto-reply to these chats (one name per line, exactly as in WhatsApp)" />
+        <TextView style="@style/Label" android:text="Forward any message that contains this word (from anyone, groups too)" />
         <EditText
-            android:id="@+id/etContacts"
+            android:id="@+id/etFwdWords"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="top"
-            android:hint="Mom\nJohn Work"
-            android:inputType="textMultiLine|textCapWords"
-            android:minLines="3" />
+            android:hint="Kadu Hithalu"
+            android:inputType="text" />
+        <TextView style="@style/Hint" android:text="Spaces, capitals and small spelling differences don't matter. Several words: separate with commas." />
 
-        <TextView style="@style/Label" android:text="…or when a message contains (one per line)" />
+        <TextView style="@style/Label" android:text="Forward to this number (with country code)" />
         <EditText
-            android:id="@+id/etKeywords"
+            android:id="@+id/etFwdNumber"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="top"
-            android:hint="are you free\nwhere are you"
-            android:inputType="textMultiLine"
-            android:minLines="2" />
-
-        <TextView style="@style/Label" android:text="Forward messages (one per line: sender name -> number to forward to : words)&#10;Only messages containing one of the words are forwarded. Leave out the words to forward all their messages. Use Anyone as the sender name to match every chat." />
-        <EditText
-            android:id="@+id/etForward"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="top"
-            android:hint="Anyone -> +91 98765 43210 : urgent\nShop -> +91 91234 56789 : delivery"
-            android:inputType="textMultiLine"
-            android:minLines="2" />
+            android:hint="+91 98765 43210"
+            android:inputType="phone" />
 
         <Switch
             android:id="@+id/swAutoForward"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Forward automatically (opens WhatsApp and presses Send; only while the phone is unlocked)" />
+            android:text="Send automatically (opens WhatsApp and presses Send while the phone is unlocked). Off: you tap Forward on a notification." />
 
-        <Switch
-            android:id="@+id/swSuggest"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Everyone else: suggest a reply I can send with one tap" />
-
-        <Switch
-            android:id="@+id/swGroups"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Include group chats" />
-
-        <TextView style="@style/Label" android:text="Wait at least this many minutes between auto-replies to the same chat" />
+        <TextView style="@style/Label" android:text="More rules (optional, one per line: sender name -> number : words)" />
         <EditText
-            android:id="@+id/etCooldown"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="number" />
-
-        <TextView style="@style/Label" android:text="How should it reply? (your style, things it may say)" />
-        <EditText
-            android:id="@+id/etInstructions"
+            android:id="@+id/etForward"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="top"
-            android:inputType="textMultiLine|textCapSentences"
-            android:minLines="4" />
+            android:hint="Shop -> +91 91234 56789 : delivery"
+            android:inputType="textMultiLine"
+            android:minLines="2" />
 
-        <TextView style="@style/Label" android:text="Gemini model (optional; leave blank to pick automatically)" />
-        <EditText
-            android:id="@+id/etModel"
+        <!-- ===== AI replies (optional) ===== -->
+        <TextView style="@style/Section" android:text="AI replies (optional)" />
+
+        <Switch
+            android:id="@+id/swAi"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="automatic"
-            android:inputType="text" />
+            android:text="Use AI to reply to messages (Gemini)" />
+
+        <LinearLayout
+            android:id="@+id/aiSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView style="@style/Label" android:text="Gemini API key (free from aistudio.google.com)" />
+            <EditText
+                android:id="@+id/etKey"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="AIza..."
+                android:inputType="textPassword" />
+
+            <TextView style="@style/Label" android:text="Auto-reply to these chats (one name per line, exactly as in WhatsApp)" />
+            <EditText
+                android:id="@+id/etContacts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:hint="Mom\nJohn Work"
+                android:inputType="textMultiLine|textCapWords"
+                android:minLines="2" />
+
+            <TextView style="@style/Label" android:text="…or when a message contains (one per line)" />
+            <EditText
+                android:id="@+id/etKeywords"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:hint="are you free\nwhere are you"
+                android:inputType="textMultiLine"
+                android:minLines="2" />
+
+            <Switch
+                android:id="@+id/swSuggest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Everyone else: suggest a reply I can send with one tap" />
+
+            <Switch
+                android:id="@+id/swGroups"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="AI replies in group chats too" />
+
+            <TextView style="@style/Label" android:text="Wait at least this many minutes between auto-replies to the same chat" />
+            <EditText
+                android:id="@+id/etCooldown"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number" />
+
+            <TextView style="@style/Label" android:text="How should it reply? (your style, things it may say)" />
+            <EditText
+                android:id="@+id/etInstructions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:inputType="textMultiLine|textCapSentences"
+                android:minLines="3" />
+
+            <TextView style="@style/Label" android:text="Gemini model (optional; leave blank to pick automatically)" />
+            <EditText
+                android:id="@+id/etModel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="automatic"
+                android:inputType="text" />
+
+            <Button
+                android:id="@+id/btnTest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Test: draft a sample reply" />
+        </LinearLayout>
 
         <Button
             android:id="@+id/btnSave"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="20dp"
             android:text="Save" />
 
-        <Button
-            android:id="@+id/btnTest"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Test: draft a sample reply" />
-
-        <TextView style="@style/Label" android:text="Activity" />
+        <TextView style="@style/Section" android:text="Activity" />
         <TextView
             android:id="@+id/log"
             android:layout_width="match_parent"

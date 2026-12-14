@@ -55,8 +55,8 @@ class ReplyListenerService : NotificationListenerService() {
             }
         }
 
-        // AI replies
-        if (prefs.apiKey.isBlank()) return
+        // AI replies (optional, off by default)
+        if (!prefs.aiReplies || prefs.apiKey.isBlank()) return
         val action = WhatsAppReply.findReplyAction(n) ?: return
         if (isGroup && !prefs.includeGroups) return
 

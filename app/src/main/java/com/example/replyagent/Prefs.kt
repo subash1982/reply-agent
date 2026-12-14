@@ -82,8 +82,28 @@ class Prefs(context: Context) {
             if (digits.length < 7) return@mapNotNull null
             val words = numberAndWords.getOrNull(1).orEmpty()
                 .split(",").map { it.trim() }.filter { it.isNotEmpty() }
-            if (words.isEmpty() || words.any { text.contains(it, ignoreCase = true) }) digits else null
+            if (words.isEmpty() || words.any { WordMatch.contains(text, it) }) digits else null
+        }.let { fromRules ->
+            val simple = forwardNumber.filter { it.isDigit() }
+            val simpleWords = forwardWords.split(",", "\n").map { it.trim() }.filter { it.isNotEmpty() }
+            val simpleMatch = simple.length >= 7 && simpleWords.any { WordMatch.contains(text, it) }
+            (if (simpleMatch) listOf(simple) else emptyList()) + fromRules
         }.distinct()
+
+    /** Simple forwarding: messages from anyone containing one of these words (comma-separated)... */
+    var forwardWords: String
+        get() = sp.getString("forward_words", "") ?: ""
+        set(v) = sp.edit().putString("forward_words", v).apply()
+
+    /** ...go to this number (with country code). */
+    var forwardNumber: String
+        get() = sp.getString("forward_number", "") ?: ""
+        set(v) = sp.edit().putString("forward_number", v.trim()).apply()
+
+    /** AI replies and suggestions (Gemini). Off unless you turn them on. */
+    var aiReplies: Boolean
+        get() = sp.getBoolean("ai_replies", false)
+        set(v) = sp.edit().putBoolean("ai_replies", v).apply()
 
     /** Forward matching messages automatically (needs the accessibility permission). */
     var autoForward: Boolean

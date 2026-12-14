@@ -8,8 +8,10 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
@@ -19,6 +21,14 @@ class MainActivity : Activity() {
     private lateinit var prefs: Prefs
     private lateinit var status: TextView
     private lateinit var swEnabled: Switch
+    // Forwarding
+    private lateinit var etFwdWords: EditText
+    private lateinit var etFwdNumber: EditText
+    private lateinit var swAutoForward: Switch
+    private lateinit var etForward: EditText
+    // AI replies
+    private lateinit var swAi: Switch
+    private lateinit var aiSection: LinearLayout
     private lateinit var etKey: EditText
     private lateinit var etContacts: EditText
     private lateinit var etKeywords: EditText
@@ -27,8 +37,6 @@ class MainActivity : Activity() {
     private lateinit var etCooldown: EditText
     private lateinit var etInstructions: EditText
     private lateinit var etModel: EditText
-    private lateinit var etForward: EditText
-    private lateinit var swAutoForward: Switch
     private lateinit var log: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,6 +46,12 @@ class MainActivity : Activity() {
 
         status = findViewById(R.id.status)
         swEnabled = findViewById(R.id.swEnabled)
+        etFwdWords = findViewById(R.id.etFwdWords)
+        etFwdNumber = findViewById(R.id.etFwdNumber)
+        swAutoForward = findViewById(R.id.swAutoForward)
+        etForward = findViewById(R.id.etForward)
+        swAi = findViewById(R.id.swAi)
+        aiSection = findViewById(R.id.aiSection)
         etKey = findViewById(R.id.etKey)
         etContacts = findViewById(R.id.etContacts)
         etKeywords = findViewById(R.id.etKeywords)
@@ -46,12 +60,15 @@ class MainActivity : Activity() {
         etCooldown = findViewById(R.id.etCooldown)
         etInstructions = findViewById(R.id.etInstructions)
         etModel = findViewById(R.id.etModel)
-        etForward = findViewById(R.id.etForward)
-        swAutoForward = findViewById(R.id.swAutoForward)
         log = findViewById(R.id.log)
 
-        etKey.setText(prefs.apiKey)
         swEnabled.isChecked = prefs.enabled
+        etFwdWords.setText(prefs.forwardWords)
+        etFwdNumber.setText(prefs.forwardNumber)
+        swAutoForward.isChecked = prefs.autoForward
+        etForward.setText(prefs.forwardRules)
+        swAi.isChecked = prefs.aiReplies
+        etKey.setText(prefs.apiKey)
         etContacts.setText(prefs.autoContacts)
         etKeywords.setText(prefs.autoKeywords)
         swSuggest.isChecked = prefs.suggestOthers
@@ -59,8 +76,11 @@ class MainActivity : Activity() {
         etCooldown.setText(prefs.cooldownMinutes.toString())
         etInstructions.setText(prefs.instructions)
         etModel.setText(prefs.modelOverride)
-        etForward.setText(prefs.forwardRules)
-        swAutoForward.isChecked = prefs.autoForward
+
+        swEnabled.setOnCheckedChangeListener { _, on ->
+            prefs.enabled = on
+            refresh()
+        }
         swAutoForward.setOnCheckedChangeListener { _, on ->
             prefs.autoForward = on
             if (on && !AutoSendService.isRunning) {
@@ -69,8 +89,8 @@ class MainActivity : Activity() {
             }
             refresh()
         }
-        swEnabled.setOnCheckedChangeListener { _, on ->
-            prefs.enabled = on
+        swAi.setOnCheckedChangeListener { _, on ->
+            prefs.aiReplies = on
             refresh()
         }
         findViewById<Button>(R.id.btnAccess).setOnClickListener {
@@ -104,6 +124,9 @@ class MainActivity : Activity() {
     }
 
     private fun save() {
+        prefs.forwardWords = etFwdWords.text.toString()
+        prefs.forwardNumber = etFwdNumber.text.toString()
+        prefs.forwardRules = etForward.text.toString()
         prefs.apiKey = etKey.text.toString()
         prefs.autoContacts = etContacts.text.toString()
         prefs.autoKeywords = etKeywords.text.toString()
@@ -112,7 +135,6 @@ class MainActivity : Activity() {
         prefs.cooldownMinutes = etCooldown.text.toString().toIntOrNull() ?: 2
         prefs.instructions = etInstructions.text.toString()
         prefs.modelOverride = etModel.text.toString()
-        prefs.forwardRules = etForward.text.toString()
         refresh()
     }
 
@@ -122,12 +144,19 @@ class MainActivity : Activity() {
     }
 
     private fun refresh() {
+        aiSection.visibility = if (prefs.aiReplies) View.VISIBLE else View.GONE
+        val hasForward = prefs.forwardWords.isNotBlank() && prefs.forwardNumber.any { it.isDigit() }
         val (text, color) = when {
-            !hasNotificationAccess() -> "Step 1: tap the button below and allow notification access for Reply Agent." to "#FFF3CD"
-            prefs.apiKey.isBlank() -> "Step 2: paste your free Gemini API key (from aistudio.google.com) and tap Save." to "#FFF3CD"
+            !hasNotificationAccess() -> "Step 1: tap \"Allow notification access\" and switch on Reply Agent." to "#FFF3CD"
+            !hasForward && prefs.forwardRules.isBlank() && !prefs.aiReplies ->
+                "Step 2: type the word and the number to forward to, then tap Save." to "#FFF3CD"
+            prefs.aiReplies && prefs.apiKey.isBlank() -> "AI replies need your Gemini API key." to "#FFF3CD"
             !prefs.enabled -> "Ready. Turn the agent on to start." to "#E7F1FF"
             prefs.autoForward && !AutoSendService.isRunning ->
-                "Auto-forward is on, but Accessibility access is off. Turn on \"Reply Agent auto-forward\" in Settings → Accessibility, or forwards will wait for your tap." to "#FFF3CD"
+                "Agent is on, but automatic sending needs Accessibility: Settings → Accessibility → Reply Agent auto-forward. Until then, forwards wait for your tap." to "#FFF3CD"
+            hasForward ->
+                "Agent is ON. Messages containing \"${prefs.forwardWords}\" go to ${prefs.forwardNumber}" +
+                    (if (prefs.autoForward) " automatically." else " when you tap Forward.") to "#D1F2DD"
             else -> "Agent is ON and watching WhatsApp." to "#D1F2DD"
         }
         status.text = text

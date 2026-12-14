@@ -60,6 +60,21 @@ class Prefs(context: Context) {
         get() = sp.getInt("cooldown_min", 2)
         set(v) = sp.edit().putInt("cooldown_min", v.coerceAtLeast(0)).apply()
 
+    /** Forwarding rules, one per line: "Chat name -> phone number with country code". */
+    var forwardRules: String
+        get() = sp.getString("forward_rules", "") ?: ""
+        set(v) = sp.edit().putString("forward_rules", v).apply()
+
+    /** Phone number (digits only, with country code) to forward this chat's messages to, or null. */
+    fun forwardTarget(chat: String): String? =
+        forwardRules.split("\n").firstNotNullOfOrNull { line ->
+            val parts = line.split("->", "=>", "=", limit = 2)
+            if (parts.size != 2) return@firstNotNullOfOrNull null
+            val name = parts[0].trim()
+            val digits = parts[1].filter { it.isDigit() }
+            if (name.equals(chat.trim(), ignoreCase = true) && digits.length >= 7) digits else null
+        }
+
     fun isAutoContact(name: String): Boolean =
         lines(autoContacts).any { it.equals(name.trim(), ignoreCase = true) }
 

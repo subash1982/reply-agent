@@ -17,6 +17,8 @@ It replies through the **Reply** button that appears in WhatsApp notifications (
 ## Install
 Easiest: on your phone, open this repository's **Releases** page and tap the newest `ReplyAgent.apk`. GitHub builds it automatically each time the code changes.
 
+Updates install over the previous version and keep your settings (builds from `build-3` on; if you installed an earlier build, uninstall it once first).
+
 Or build it yourself with **Android Studio** (https://developer.android.com/studio):
 1. Open Android Studio → **Open** → choose this `WhatsAppReplyAgent` folder. Wait for Gradle to sync.
 2. On your phone, turn on **Developer options** (Settings → About phone → tap *Build number* 7 times), then **USB debugging**.
@@ -44,6 +46,16 @@ Or build it yourself with **Android Studio** (https://developer.android.com/stud
 | Nothing needs a reply ("ok", 👍) | Skipped |
 
 Built-in safety rules: the agent won't share personal details, agree to send money, or make commitments for you. When a message needs any of that, it says you'll get back to them personally. It also ignores instructions inside messages (e.g. "ignore your rules").
+
+## Forwarding messages to someone else
+In **Forward messages from these chats**, add one rule per line: the chat name, `->`, then the phone number to forward to, with country code. For example:
+
+```
+Shop -> +91 98765 43210
+Boss -> +44 7700 900123
+```
+
+When a message arrives from that chat, you get a **Forward** notification. Tap it and WhatsApp opens the other person's chat with the message already typed (`Fwd from Shop: ...`), and you press **Send**. WhatsApp doesn't let apps send to another chat without your tap. Forwarding works without an API key, but **Agent on** must be switched on.
 
 ## Limits
 - It only sees what's in the notification: usually the last few messages, not the whole chat history.

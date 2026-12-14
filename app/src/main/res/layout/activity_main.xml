@@ -58,6 +58,16 @@
             android:inputType="textMultiLine"
             android:minLines="2" />
 
+        <TextView style="@style/Label" android:text="Forward messages from these chats (one per line: chat name -> phone number with country code)" />
+        <EditText
+            android:id="@+id/etForward"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:hint="Shop -> +91 98765 43210\nBoss -> +44 7700 900123"
+            android:inputType="textMultiLine"
+            android:minLines="2" />
+
         <Switch
             android:id="@+id/swSuggest"
             android:layout_width="match_parent"

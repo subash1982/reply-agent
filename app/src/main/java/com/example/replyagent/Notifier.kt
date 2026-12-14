@@ -14,6 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger
 object Notifier {
     private const val CH_SUGGEST = "suggestions"
     private const val CH_AUTO = "auto_replies"
+    private const val CH_FORWARD = "forwards"
     const val EXTRA_ID = "id"
     const val KEY_EDITED = "edited_text"
     const val ACTION_SEND = "com.example.replyagent.SEND"
@@ -64,6 +65,40 @@ object Notifier {
             .setAutoCancel(true)
             .build()
         manager(ctx).notify(id, n)
+    }
+
+    /** "Forward this message?" notification. Tapping opens WhatsApp with the text ready to send. */
+    fun forwardPrompt(ctx: Context, waPackage: String, chat: String, number: String, text: String) {
+        val nm = manager(ctx)
+        nm.createNotificationChannel(
+            NotificationChannel(CH_FORWARD, "Messages to forward", NotificationManager.IMPORTANCE_HIGH)
+        )
+        val id = ids.incrementAndGet()
+        val open = Intent(ctx, ForwardActivity::class.java)
+            .putExtra(ForwardActivity.EXTRA_NUMBER, number)
+            .putExtra(ForwardActivity.EXTRA_TEXT, text)
+            .putExtra(ForwardActivity.EXTRA_PACKAGE, waPackage)
+            .putExtra(EXTRA_ID, id)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val forwardPi = PendingIntent.getActivity(
+            ctx, id, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val dismissPi = PendingIntent.getBroadcast(
+            ctx, id,
+            Intent(ctx, SuggestionReceiver::class.java).setAction(ACTION_DISMISS).putExtra(EXTRA_ID, id),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val n = Notification.Builder(ctx, CH_FORWARD)
+            .setSmallIcon(R.drawable.ic_agent)
+            .setContentTitle("Forward $chat's message to +$number?")
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentIntent(forwardPi)
+            .addAction(Notification.Action.Builder(null, "Forward", forwardPi).build())
+            .addAction(Notification.Action.Builder(null, "Dismiss", dismissPi).build())
+            .setAutoCancel(true)
+            .build()
+        nm.notify(id, n)
     }
 
     fun autoReplied(ctx: Context, chat: String, text: String) {

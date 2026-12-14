@@ -27,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var etCooldown: EditText
     private lateinit var etInstructions: EditText
     private lateinit var etModel: EditText
+    private lateinit var etForward: EditText
     private lateinit var log: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,6 +45,7 @@ class MainActivity : Activity() {
         etCooldown = findViewById(R.id.etCooldown)
         etInstructions = findViewById(R.id.etInstructions)
         etModel = findViewById(R.id.etModel)
+        etForward = findViewById(R.id.etForward)
         log = findViewById(R.id.log)
 
         etKey.setText(prefs.apiKey)
@@ -55,6 +57,7 @@ class MainActivity : Activity() {
         etCooldown.setText(prefs.cooldownMinutes.toString())
         etInstructions.setText(prefs.instructions)
         etModel.setText(prefs.modelOverride)
+        etForward.setText(prefs.forwardRules)
 
         swEnabled.setOnCheckedChangeListener { _, on ->
             prefs.enabled = on
@@ -99,6 +102,7 @@ class MainActivity : Activity() {
         prefs.cooldownMinutes = etCooldown.text.toString().toIntOrNull() ?: 2
         prefs.instructions = etInstructions.text.toString()
         prefs.modelOverride = etModel.text.toString()
+        prefs.forwardRules = etForward.text.toString()
         refresh()
     }
 

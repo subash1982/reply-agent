@@ -28,12 +28,10 @@ class ReplyListenerService : NotificationListenerService() {
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
 
         val prefs = Prefs(this)
-        if (!prefs.enabled || prefs.apiKey.isBlank()) return
+        if (!prefs.enabled) return
 
-        val action = WhatsAppReply.findReplyAction(n) ?: return
         val chat = WhatsAppReply.chatName(n) ?: return
         val isGroup = WhatsAppReply.isGroup(n)
-        if (isGroup && !prefs.includeGroups) return
 
         val conversation = WhatsAppReply.readConversation(n)
         val latest = conversation.lastOrNull() ?: return
@@ -42,6 +40,19 @@ class ReplyListenerService : NotificationListenerService() {
 
         val fingerprint = "${latest.sender}|${latest.text}"
         if (lastHandled.put(chat, fingerprint) == fingerprint) return
+
+        // Forwarding: no AI needed, works even without an API key.
+        prefs.forwardTarget(chat)?.let { target ->
+            val text = if (isGroup) "Fwd from $chat (${latest.sender}): ${latest.text}"
+            else "Fwd from $chat: ${latest.text}"
+            Notifier.forwardPrompt(this, sbn.packageName, chat, target, text)
+            prefs.addLog("Forward ready: $chat → +$target")
+        }
+
+        // AI replies
+        if (prefs.apiKey.isBlank()) return
+        val action = WhatsAppReply.findReplyAction(n) ?: return
+        if (isGroup && !prefs.includeGroups) return
 
         val keyword = prefs.matchingKeyword(latest.text)
         val autoMatch = prefs.isAutoContact(chat) || keyword != null
